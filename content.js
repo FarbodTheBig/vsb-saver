@@ -1,6 +1,6 @@
 console.log("[VSB Saver] Loaded on:", location.href);
 
-const MAX_HISTORY = 50; 
+const MAX_HISTORY = 50;
 
 function saveSchedule(name) {
   chrome.storage.local.get({ saved: [] }, function (data) {
@@ -30,6 +30,20 @@ function deleteSchedule(id) {
   });
 }
 
+function renameSchedule(id, newName) {
+  chrome.storage.local.get({ saved: [] }, function (data) {
+    data.saved.forEach(function (schedule) {
+      if (schedule.id === id) {
+        schedule.name = newName;
+      }
+    });
+    chrome.storage.local.set({ saved: data.saved }, function () {
+      console.log("[VSB Saver] Renamed schedule:", id);
+      renderList(data.saved);
+    });
+  });
+}
+
 function addToHistory(url) {
   if (url.indexOf("course_0_0=") === -1) {
     return;
@@ -46,7 +60,7 @@ function addToHistory(url) {
       savedAt: Date.now()
     };
 
-    data.history.unshift(entry); 
+    data.history.unshift(entry);
 
     if (data.history.length > MAX_HISTORY) {
       data.history = data.history.slice(0, MAX_HISTORY);
@@ -54,6 +68,7 @@ function addToHistory(url) {
 
     chrome.storage.local.set({ history: data.history }, function () {
       console.log("[VSB Saver] History entries:", data.history.length);
+      renderHistory(data.history);
     });
   });
 }
@@ -69,7 +84,6 @@ function clearHistory() {
     renderHistory([]);
   });
 }
-
 
 function loadList() {
   chrome.storage.local.get({ saved: [] }, function (data) {
@@ -106,6 +120,22 @@ function formatTime(timestamp) {
   });
 }
 
+function askForName(defaultName) {
+  const name = prompt("Name this schedule:", defaultName);
+
+  if (name === null) {
+    return null;
+  }
+
+  const cleanName = name.trim();
+  if (cleanName === "") {
+    alert("Please enter a name for your schedule.");
+    return null;
+  }
+
+  return cleanName;
+}
+
 function renderList(schedules) {
   const list = document.getElementById("vsbs-list");
   list.textContent = "";
@@ -127,6 +157,18 @@ function renderList(schedules) {
     label.className = "vsbs-label";
     label.textContent = schedule.name;
 
+    const renameButton = document.createElement("button");
+    renameButton.className = "vsbs-rename";
+    renameButton.textContent = "✎";
+    renameButton.title = "Rename this schedule";
+    renameButton.addEventListener("click", function (event) {
+      event.stopPropagation();
+      const newName = askForName(schedule.name);
+      if (newName !== null) {
+        renameSchedule(schedule.id, newName);
+      }
+    });
+
     const deleteButton = document.createElement("button");
     deleteButton.className = "vsbs-delete";
     deleteButton.textContent = "×";
@@ -140,6 +182,7 @@ function renderList(schedules) {
     });
 
     item.appendChild(label);
+    item.appendChild(renameButton); 
     item.appendChild(deleteButton);
     item.addEventListener("click", function () {
       location.href = schedule.url;
@@ -182,17 +225,15 @@ function renderHistory(entries) {
   });
 }
 
-
-
 function watchUrl() {
   let lastUrl = location.href;
-  addToHistory(lastUrl); 
+  addToHistory(lastUrl);
 
   setInterval(function () {
     if (location.href !== lastUrl) {
       lastUrl = location.href;
       console.log("[VSB Saver] URL changed:", lastUrl);
-      addToHistory(lastUrl); 
+      addToHistory(lastUrl);
     }
   }, 1000);
 }
@@ -213,19 +254,10 @@ function createPanel() {
   saveButton.className = "vsbs-button";
   saveButton.textContent = "Save schedule";
   saveButton.addEventListener("click", function () {
-    const name = prompt("Name this schedule:", "My schedule");
-
-    if (name === null) {
-      return;
+    const name = askForName("My schedule");
+    if (name !== null) {
+      saveSchedule(name);
     }
-
-    const cleanName = name.trim();
-    if (cleanName === "") {
-      alert("Please enter a name for your schedule.");
-      return;
-    }
-
-    saveSchedule(cleanName);
   });
 
   const savedTitle = document.createElement("h4");
@@ -248,8 +280,8 @@ function createPanel() {
   clearButton.title = "Clear all history";
   clearButton.addEventListener("click", clearHistory);
 
-  historyHeader.appendChild(historyTitle); 
-  historyHeader.appendChild(clearButton); 
+  historyHeader.appendChild(historyTitle);
+  historyHeader.appendChild(clearButton);
 
   const historyList = document.createElement("ul");
   historyList.id = "vsbs-history";
@@ -258,11 +290,10 @@ function createPanel() {
   panel.appendChild(saveButton);
   panel.appendChild(savedTitle);
   panel.appendChild(list);
-  panel.appendChild(historyHeader); 
+  panel.appendChild(historyHeader);
   panel.appendChild(historyList);
   document.body.appendChild(panel);
 }
-
 
 createPanel();
 loadList();

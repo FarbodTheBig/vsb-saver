@@ -136,3 +136,17 @@
 #vsbs-panel .vsbs-clear:hover {
     text-decoration: underline;
 }
+
+#vsbs-panel .vsbs-rename {
+    padding: 0 4px;
+    background: none;
+    border: none;
+    color: #999999;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+#vsbs-panel .vsbs-rename:hover {
+    color: #222222;
+}
