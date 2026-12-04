@@ -58,6 +58,19 @@ function addToHistory(url) {
   });
 }
 
+function clearHistory() {
+  const confirmed = confirm("Clear all history? Saved schedules will not be affected.");
+  if (!confirmed) {
+    return;
+  }
+
+  chrome.storage.local.set({ history: [] }, function () {
+    console.log("[VSB Saver] History cleared");
+    renderHistory([]);
+  });
+}
+
+
 function loadList() {
   chrome.storage.local.get({ saved: [] }, function (data) {
     renderList(data.saved);
@@ -222,19 +235,31 @@ function createPanel() {
   const list = document.createElement("ul");
   list.id = "vsbs-list";
 
+  const historyHeader = document.createElement("div");
+  historyHeader.className = "vsbs-section-header";
+
   const historyTitle = document.createElement("h4");
   historyTitle.className = "vsbs-section-title";
   historyTitle.textContent = "History";
+
+  const clearButton = document.createElement("button");
+  clearButton.className = "vsbs-clear";
+  clearButton.textContent = "Clear";
+  clearButton.title = "Clear all history";
+  clearButton.addEventListener("click", clearHistory);
+
+  historyHeader.appendChild(historyTitle); 
+  historyHeader.appendChild(clearButton); 
 
   const historyList = document.createElement("ul");
   historyList.id = "vsbs-history";
 
   panel.appendChild(title);
   panel.appendChild(saveButton);
-  panel.appendChild(savedTitle); 
+  panel.appendChild(savedTitle);
   panel.appendChild(list);
-  panel.appendChild(historyTitle); 
-  panel.appendChild(historyList); 
+  panel.appendChild(historyHeader); 
+  panel.appendChild(historyList);
   document.body.appendChild(panel);
 }
 
