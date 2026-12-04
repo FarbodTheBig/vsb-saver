@@ -16,6 +16,20 @@ function saveSchedule(name) {
   });
 }
 
+function addToHistory(url) {
+    chrome.storage.local.get({ history: [] }, function (data) {
+        const entry = {
+            id: Date.now().toString(),
+            url: url,
+            savedAt: Date.now()
+        };
+        data.history.push(entry);
+        chrome.storage.local.set({ history: data.history }, function () {
+            console.log("[VSB Saver] History entries:", data.history.length);
+        });
+    });
+}
+
 function loadList() {
   chrome.storage.local.get({ saved: [] }, function (data) {
     renderList(data.saved);
@@ -48,11 +62,13 @@ function renderList(schedules) {
 
 function watchUrl() {
     let lastUrl = location.href;
+    addToHIstory(lastUrl);
 
     setInterval(function () {
         if (location.href !== lastUrl) {
             lastUrl = location.href;
             console.log("[VSB Saver] URL changed:", lastUrl);
+            addToHistory(lastUrl);
         }
     }, 1000);
 }
