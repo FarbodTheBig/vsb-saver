@@ -11,8 +11,33 @@ function saveSchedule(name) {
     data.saved.push(schedule);
     chrome.storage.local.set({ saved: data.saved }, function () {
       console.log("[VSB Saver] Saved:", schedule.name);
+      renderList(data.saved);
     });
   });
+}
+
+function loadList(){
+    chrome.storage.local.get({saved: []}, function(data) {
+        renderList(data.saved);
+    });
+}
+
+function renderList(schedules) {
+    const list = document.getElementById("vsbs-list");
+    list.textContent = "";
+    if (schedules.length === 0) {
+        const emptyMessage = document.createElement("li");
+        emptyMessage.className = "vsbs-empty";
+        emptyMessage.textContent = "No saved schedules yet";
+        list.appendChild(emptyMessage);
+        return;
+    }
+    schedules.forEach(schedule => {
+        const item = document.createElement("li");
+        item.className = "vsbs-item";
+        item.textContent = schedule.name;
+        list.appendChild(item);
+    });
 }
 
 function createPanel() {
@@ -38,11 +63,6 @@ function createPanel() {
   const list = document.createElement("ul");
   list.id = "vsbs-list";
 
-  const emptyMessage = document.createElement("li");
-  emptyMessage.className = "vsbs-empty";
-  emptyMessage.textContent = "No saved schedules yet";
-  list.appendChild(emptyMessage);
-
   panel.appendChild(title);
   panel.appendChild(saveButton);
   panel.appendChild(list);
@@ -50,3 +70,4 @@ function createPanel() {
 }
 
 createPanel();
+loadList();
