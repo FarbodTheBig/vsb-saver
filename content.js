@@ -1,5 +1,7 @@
 console.log("[VSB Saver] Loaded on:", location.href);
 
+const MAX_HISTORY = 50; 
+
 function saveSchedule(name) {
   chrome.storage.local.get({ saved: [] }, function (data) {
     const schedule = {
@@ -17,13 +19,27 @@ function saveSchedule(name) {
 }
 
 function addToHistory(url) {
+  if (url.indexOf("course_0_0=") === -1) {
+    return;
+  }
+
   chrome.storage.local.get({ history: [] }, function (data) {
+    if (data.history.length > 0 && data.history[0].url === url) {
+      return;
+    }
+
     const entry = {
       id: Date.now().toString(),
       url: url,
       savedAt: Date.now()
     };
-    data.history.push(entry);
+
+    data.history.unshift(entry); 
+
+    if (data.history.length > MAX_HISTORY) {
+      data.history = data.history.slice(0, MAX_HISTORY);
+    }
+
     chrome.storage.local.set({ history: data.history }, function () {
       console.log("[VSB Saver] History entries:", data.history.length);
     });
