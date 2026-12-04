@@ -16,7 +16,9 @@ function createPanel() {
   saveButton.className = "vsbs-button";
   saveButton.textContent = "Save schedule";
   saveButton.addEventListener("click", function () {
-    console.log("[VSB Saver] Save clicked:", location.href);
+    chrome.storage.local.set({ test: location.href }, function () {
+      console.log("[VSB Saver] Stored the url");
+    });
   });
 
   const list = document.createElement("ul");
