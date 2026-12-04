@@ -52,6 +52,35 @@ function loadList() {
   });
 }
 
+function loadHistory() {
+  chrome.storage.local.get({ history: [] }, function (data) {
+    renderHistory(data.history);
+  });
+}
+
+function getScheduleLabel(url) {
+  const params = new URL(url).searchParams;
+  const courses = [];
+  let i = 0;
+
+  while (params.has("course_" + i + "_0")) {
+    const parts = params.get("course_" + i + "_0").split("-");
+    courses.push(parts[1] + " " + parts[2]);
+    i = i + 1;
+  }
+
+  return courses.join(", ");
+}
+
+function formatTime(timestamp) {
+  return new Date(timestamp).toLocaleString([], {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
+  });
+}
+
 function renderList(schedules) {
   const list = document.getElementById("vsbs-list");
   list.textContent = "";
@@ -75,6 +104,42 @@ function renderList(schedules) {
     list.appendChild(item);
   });
 }
+
+function renderHistory(entries) {
+  const list = document.getElementById("vsbs-history");
+  list.textContent = "";
+
+  if (entries.length === 0) {
+    const emptyMessage = document.createElement("li");
+    emptyMessage.className = "vsbs-empty";
+    emptyMessage.textContent = "No history yet";
+    list.appendChild(emptyMessage);
+    return;
+  }
+
+  entries.forEach(function (entry) {
+    const item = document.createElement("li");
+    item.className = "vsbs-item";
+    item.title = "Load this schedule";
+
+    const label = document.createElement("span");
+    label.className = "vsbs-label";
+    label.textContent = getScheduleLabel(entry.url);
+
+    const time = document.createElement("span");
+    time.className = "vsbs-time";
+    time.textContent = formatTime(entry.savedAt);
+
+    item.appendChild(label);
+    item.appendChild(time);
+    item.addEventListener("click", function () {
+      location.href = entry.url;
+    });
+    list.appendChild(item);
+  });
+}
+
+
 
 function watchUrl() {
   let lastUrl = location.href;
@@ -120,15 +185,31 @@ function createPanel() {
     saveSchedule(cleanName);
   });
 
+  const savedTitle = document.createElement("h4");
+  savedTitle.className = "vsbs-section-title";
+  savedTitle.textContent = "Saved";
+
   const list = document.createElement("ul");
   list.id = "vsbs-list";
 
+  const historyTitle = document.createElement("h4");
+  historyTitle.className = "vsbs-section-title";
+  historyTitle.textContent = "History";
+
+  const historyList = document.createElement("ul");
+  historyList.id = "vsbs-history";
+
   panel.appendChild(title);
   panel.appendChild(saveButton);
+  panel.appendChild(savedTitle); 
   panel.appendChild(list);
+  panel.appendChild(historyTitle); 
+  panel.appendChild(historyList); 
   document.body.appendChild(panel);
 }
 
+
 createPanel();
 loadList();
+loadHistory();
 watchUrl();
