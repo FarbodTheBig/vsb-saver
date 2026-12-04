@@ -17,7 +17,9 @@ A Chrome extension that lets York University students save, name, and reload the
 | 0 | Research and setup | ✅ Complete |
 | 1 | First working extension | ✅ Complete |
 | 2 | Floating panel UI | ✅ Complete |
-| 3 | Save and load schedules (MVP) | 🔜 Up next |
+| 3 | Save and load schedules (MVP) | ✅ Complete |
+| 4 | Automatic history | 🔜 Up next |
+
 
 *This README grows as each phase is completed.*
 
@@ -141,8 +143,35 @@ Saving the full page URL is enough to save a schedule completely. No parsing or 
 
 ---
 
+## Phase 3: Save and load schedules (MVP)
+
+**Goal:** Save the current schedule under a name, list every saved schedule in the panel, and restore any of them with one click.
+
+### What I did
+
+- Added the `storage` permission, now that the code actually uses it
+- Stored schedules in `chrome.storage.local` as an array of objects:
+  ```
+  { id, name, url, savedAt }
+  ```
+- Wrote a `renderList()` function that draws the saved list, used both on page load and after every save
+- Made each list item load its schedule on click by navigating to its saved URL
+- Handled edge cases: cancelled prompts, empty names, names with only spaces, and very long names
+
+### What I learned
+
+- **Storage is asynchronous.** `chrome.storage.local.get` returns its data through a callback, so every step that depends on the data has to happen inside that callback.
+- **Read, modify, write.** Saving means fetching the current array, adding to it, and writing the whole array back. Writing to a single key would overwrite earlier saves.
+- **Separate data from drawing.** `renderList()` only draws whatever array it is given, so loading and saving share the same display code.
+- **Closures.** Each list item's click listener remembers its own schedule, so every item loads the right URL.
+- **Guard clauses.** Bad input (cancel, blank names) is checked first with early returns, which keeps the main logic simple.
+
+---
+
 ## Dev log
 
 **2026-12-03:** Phase 0 complete. Repository set up and VSB URL format documented.
 
 **2026-12-03:** Phases 1 and 2 complete. Extension runs only on VSB and shows a styled floating panel with a Save button.
+
+**2026-12-04:** Phase 3 complete. MVP working: schedules can be saved by name, persist across browser restarts, and reload in one click.
