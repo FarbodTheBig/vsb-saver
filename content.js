@@ -1,1 +1,1 @@
-console.log("VSB Saver loaded");
+console.log("[VSB Saver] Loaded on:", location.href);
