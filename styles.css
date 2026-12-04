@@ -112,3 +112,27 @@
 #vsbs-panel .vsbs-delete:hover {
     color: #e31837;
 }
+
+#vsbs-panel .vsbs-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+}
+
+#vsbs-panel .vsbs-section-header .vsbs-section-title {
+    margin: 0;
+}
+
+#vsbs-panel .vsbs-clear {
+    padding: 0;
+    background: none;
+    border: none;
+    color: #e31837;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+#vsbs-panel .vsbs-clear:hover {
+    text-decoration: underline;
+}
