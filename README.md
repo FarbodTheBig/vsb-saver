@@ -1,5 +1,9 @@
 # VSB Saver
 
+![Status](https://img.shields.io/badge/status-in%20development-orange)
+![Phase](https://img.shields.io/badge/phase-2%20complete-brightgreen)
+![Manifest](https://img.shields.io/badge/manifest-v3-blue)
+
 A Chrome extension that lets York University students save, name, and reload their Visual Schedule Builder (VSB) schedules in one click.
 
 > VSB Saver is an independent student project and is not affiliated with or endorsed by York University.
@@ -11,9 +15,33 @@ A Chrome extension that lets York University students save, name, and reload the
 | Phase | Focus | Status |
 |---|---|---|
 | 0 | Research and setup | ✅ Complete |
-| 1 | First working extension | Up next |
+| 1 | First working extension | ✅ Complete |
+| 2 | Floating panel UI | ✅ Complete |
+| 3 | Save and load schedules (MVP) | 🔜 Up next |
 
 *This README grows as each phase is completed.*
+
+---
+
+## Try it locally
+
+1. Clone this repository
+2. Open `chrome://extensions` in Chrome
+3. Turn on **Developer mode** (top right)
+4. Click **Load unpacked** and select the project folder
+5. Open [VSB](https://schedulebuilder.yorku.ca/vsb/) and log in with Passport York
+
+The VSB Saver panel appears in the bottom-right corner.
+
+## Project structure
+
+```
+vsb-saver/
+├── manifest.json   Extension configuration
+├── content.js      Script injected into VSB
+├── styles.css      Panel styles
+└── README.md
+```
 
 ---
 
@@ -74,6 +102,47 @@ Saving the full page URL is enough to save a schedule completely. No parsing or 
 
 ---
 
+## Phase 1: First working extension
+
+**Goal:** Get Chrome to load VSB Saver and run code on VSB, and only on VSB.
+
+### What I did
+
+- Wrote a minimal Manifest V3 `manifest.json`
+- Added a content script, `content.js`, that logs the current page URL to the console
+- Tested it on all sites first to confirm the script ran, then restricted it to VSB
+
+### What I learned
+
+- **Start small and expand.** Running the script on every site first proved the setup worked before narrowing it down.
+- **Least privilege.** The script only runs on `https://schedulebuilder.yorku.ca/vsb/*`. Users see a much less alarming permission warning, and the extension can't read any other site.
+- **Permissions are added only when needed.** `storage` is not requested yet because nothing uses it. It will be added in Phase 3.
+- **Tagged logs.** Console messages start with `[VSB Saver]` so they stand out from VSB's own output.
+
+---
+
+## Phase 2: Floating panel UI
+
+**Goal:** Add a clean, floating panel to VSB with a title, a Save button, and an empty list for saved schedules.
+
+### What I did
+
+- Injected a panel into the VSB page using DOM methods
+- Pinned it to the bottom-right corner with `position: fixed` and a high `z-index` so it stays above VSB's interface
+- Added a **Save schedule** button that currently logs the schedule URL
+- Moved all styling from inline JavaScript into `styles.css`, injected through the manifest
+- Wrapped the setup in a `createPanel()` function with a guard that prevents duplicate panels
+
+### What I learned
+
+- **Namespacing prevents style collisions.** Every id and class uses the `vsbs-` prefix, and every CSS selector starts with `#vsbs-panel`, so VSB's styles and mine never affect each other.
+- **`textContent` over `innerHTML`.** All text is set with `textContent`, so user input such as schedule names can never be run as code. This protects against cross-site scripting (XSS).
+- **Debugging CSS.** A one-letter mismatch between the id in the JavaScript (`vsbs-panel`) and the CSS selector (`vsb-panel`) stopped all styles from applying, with no error. I tracked it down by inspecting the element, checking the Styles pane, and ruling out the manifest before comparing the two files.
+
+---
+
 ## Dev log
 
 **2026-12-03:** Phase 0 complete. Repository set up and VSB URL format documented.
+
+**2026-12-03:** Phases 1 and 2 complete. Extension runs only on VSB and shows a styled floating panel with a Save button.
