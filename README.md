@@ -173,4 +173,5 @@ Saving the full page URL is enough to save a schedule completely. No parsing or 
 **2026-12-03:** Phase 0 complete. Repository set up and VSB URL format documented.
 
 **2026-12-03:** Phases 1 and 2 complete. Extension runs only on VSB and shows a styled floating panel with a Save button.
+
 **2026-12-04:** Phase 3 complete. MVP working: schedules can be saved by name, persist across browser restarts, and reload in one click.
