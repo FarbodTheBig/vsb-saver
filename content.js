@@ -11,7 +11,7 @@ function saveSchedule(name) {
     data.saved.push(schedule);
     chrome.storage.local.set({ saved: data.saved }, function () {
       console.log("[VSB Saver] Saved:", schedule.name);
-      renderList(data.saved); 
+      renderList(data.saved);
     });
   });
 }
@@ -38,6 +38,10 @@ function renderList(schedules) {
     const item = document.createElement("li");
     item.className = "vsbs-item";
     item.textContent = schedule.name;
+    item.title = "Load this schedule"; 
+    item.addEventListener("click", function () { 
+      location.href = schedule.url;
+    });
     list.appendChild(item);
   });
 }
@@ -72,4 +76,4 @@ function createPanel() {
 }
 
 createPanel();
-loadList(); 
+loadList();
