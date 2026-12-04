@@ -54,6 +54,11 @@ function addToHistory(url) {
       return;
     }
 
+    // NEW: remove any older copy of this schedule, so it only appears once
+    data.history = data.history.filter(function (entry) {
+      return entry.url !== url;
+    });
+
     const entry = {
       id: Date.now().toString(),
       url: url,
