@@ -38,8 +38,8 @@ function renderList(schedules) {
     const item = document.createElement("li");
     item.className = "vsbs-item";
     item.textContent = schedule.name;
-    item.title = "Load this schedule"; 
-    item.addEventListener("click", function () { 
+    item.title = "Load this schedule";
+    item.addEventListener("click", function () {
       location.href = schedule.url;
     });
     list.appendChild(item);
@@ -63,7 +63,19 @@ function createPanel() {
   saveButton.textContent = "Save schedule";
   saveButton.addEventListener("click", function () {
     const name = prompt("Name this schedule:", "My schedule");
-    saveSchedule(name);
+
+  
+    if (name === null) {
+      return;
+    }
+
+    const cleanName = name.trim();
+    if (cleanName === "") {
+      alert("Please enter a name for your schedule.");
+      return;
+    }
+
+    saveSchedule(cleanName);
   });
 
   const list = document.createElement("ul");
