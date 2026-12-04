@@ -46,6 +46,18 @@ function renderList(schedules) {
   });
 }
 
+function watchUrl() {
+    let lastUrl = location.href;
+
+    setInterval(function () {
+        if (location.href !== lastUrl) {
+            lastUrl = location.href;
+            console.log("[VSB Saver] URL changed:", lastUrl);
+        }
+    }, 1000);
+}
+
+
 function createPanel() {
   if (document.getElementById("vsbs-panel")) {
     return;
