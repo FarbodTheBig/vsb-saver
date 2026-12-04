@@ -1,18 +1,18 @@
 console.log("[VSB Saver] Loaded on:", location.href);
 
 function saveSchedule(name) {
-    chrome.storage.local.get({saved: []}, function(data){
-        const schedule = {
-            id: Date.now().toString(),
-            name: name,
-            url: location.href,
-            savedAt: Date.now()
-        };
-        data.saved.push(schedule);
-        chrome.storage.local.set({saved: data.saved}, function(){
-            console.log("[VSB Saver] Saved:", schedule.name);
-        });
+  chrome.storage.local.get({ saved: [] }, function (data) {
+    const schedule = {
+      id: Date.now().toString(),
+      name: name,
+      url: location.href,
+      savedAt: Date.now()
+    };
+    data.saved.push(schedule);
+    chrome.storage.local.set({ saved: data.saved }, function () {
+      console.log("[VSB Saver] Saved:", schedule.name);
     });
+  });
 }
 
 function createPanel() {
