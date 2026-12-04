@@ -198,6 +198,29 @@ Opening an older history entry records it again at the top, the same way browser
  
 ---
 
+## Phase 5: Manage schedules
+ 
+**Goal:** Let users clean up and organize their schedules from the panel, without touching the console.
+ 
+### What I did
+ 
+- Added a **×** button to delete a single saved schedule, with a confirmation
+- Added a **Clear** button to empty the whole history, with a confirmation that saved schedules are not affected
+- Added a **✎** button to rename a saved schedule, pre-filled with its current name
+- Extracted the name checks into an `askForName()` helper shared by Save and Rename
+- Made history **move revisited schedules to the top**, so each schedule appears only once
+ 
+### What I learned
+ 
+- **`.filter()` for removal.** Deleting and de-duplicating both work by keeping every item except the ones that match.
+- **Delete by id, not by name.** Names can repeat; ids are unique.
+- **Event bubbling.** Buttons inside a clickable list item need `event.stopPropagation()`, or one click triggers both the button and the item.
+- **Passing a function vs calling it.** `addEventListener("click", clearHistory)` passes the function; adding `()` would run it immediately on page load.
+- **DRY and refactoring.** Sharing one `askForName()` helper means the naming rules live in one place. After refactoring, I re-tested Save to make sure nothing broke (regression testing).
+- **UX details.** Destructive actions ask first, red is reserved for delete, and confirmation messages say exactly what will and won't be lost.
+ 
+---
+
 ## Dev log
 
 **2026-12-03:** Phase 0 complete. Repository set up and VSB URL format documented.
@@ -207,3 +230,5 @@ Opening an older history entry records it again at the top, the same way browser
 **2026-12-04:** Phase 3 complete. MVP working: schedules can be saved by name, persist across browser restarts, and reload in one click.
 
 **2026-12-04** Phase 4 complete. Schedule changes are recorded automatically in a capped, de-duplicated history with readable course labels.
+
+**2026-12-04** Phase 5 complete. Saved schedules can be renamed and deleted, history can be cleared, and revisited schedules move to the top.
