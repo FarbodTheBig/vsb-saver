@@ -1,0 +1,45 @@
+#vsb-panel {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9999;
+    width: 240px;
+    padding: 14px;
+    background: #ffffff;
+    border: 1px solid #d0d0d0;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    color: #222222;
+}
+
+#vsb-panel .vsbs-title {
+    margin: 0 0 10px 0;
+    font-size: 16px;
+}
+
+#vsb-panel .vsbs-button {
+    width: 100%;
+    padding: 8px;
+    background: #e31837;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+#vsb-panel .vsbs-button:hover {
+    background: #b8122b;
+}
+
+#vsb-panel #vsbs-list {
+    list-style: none;
+    margin: 12px 0 0 0;
+    padding: 0;
+}
+
+#vsb-panel .vsbs-empty {
+    color: #888888;
+    font-style: italic;
+
+}
