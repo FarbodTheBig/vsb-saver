@@ -1,42 +1,55 @@
 # VSB Saver
-
+ 
 ![Status](https://img.shields.io/badge/status-in%20development-orange)
-![Phase](https://img.shields.io/badge/phase-2%20complete-brightgreen)
+![Phase](https://img.shields.io/badge/phase-6%20complete-brightgreen)
 ![Manifest](https://img.shields.io/badge/manifest-v3-blue)
-
+ 
 A Chrome extension that lets York University students save, name, and reload their Visual Schedule Builder (VSB) schedules in one click.
-
+ 
 > VSB Saver is an independent student project and is not affiliated with or endorsed by York University.
-
+ 
 ---
-
+ 
 ## Progress
-
+ 
 | Phase | Focus | Status |
 |---|---|---|
 | 0 | Research and setup | ✅ Complete |
 | 1 | First working extension | ✅ Complete |
 | 2 | Floating panel UI | ✅ Complete |
 | 3 | Save and load schedules (MVP) | ✅ Complete |
-| 4 | Automatic history | 🔜 Up next |
-
-
+| 4 | Automatic history | ✅ Complete |
+| 5 | Manage schedules (delete, clear, rename) | ✅ Complete |
+| 6 | Polish and security | ✅ Complete |
+| 7 | Testing and release | 🔜 Up next |
+ 
 *This README grows as each phase is completed.*
-
+ 
 ---
-
+ 
 ## Try it locally
-
+ 
 1. Clone this repository
 2. Open `chrome://extensions` in Chrome
 3. Turn on **Developer mode** (top right)
 4. Click **Load unpacked** and select the project folder
 5. Open [VSB](https://schedulebuilder.yorku.ca/vsb/) and log in with Passport York
-
+ 
 The VSB Saver panel appears in the bottom-right corner.
-
+ 
+## How to use
+ 
+1. Build a schedule in VSB (lock any sections you want to keep)
+2. Click **Save schedule** in the VSB Saver panel and give it a name
+3. Later, click that name in the panel to restore the full schedule
+4. Every change you make is also recorded automatically under **History**, labelled with its courses and time. Click any entry to go back to that version
+5. Use **✎** to rename a saved schedule, **×** to delete it, and **Clear** to empty the history
+6. Click **−** to collapse the panel when it's in the way, and **+** to bring it back. The panel remembers your choice
+ 
+Saved schedules stay in your browser after closing Chrome. If your Passport York session has expired, you'll be asked to log in first and then returned to the schedule.
+ 
 ## Project structure
-
+ 
 ```
 vsb-saver/
 ├── manifest.json   Extension configuration
@@ -44,40 +57,40 @@ vsb-saver/
 ├── styles.css      Panel styles
 └── README.md
 ```
-
+ 
 ---
-
+ 
 ## Phase 0: Research and setup
-
+ 
 **Goal:** Understand how VSB stores a schedule before writing any code.
-
+ 
 ### What I did
-
+ 
 - Created the repository
 - Built test schedules in VSB and recorded how the URL changed after each action (adding a course, adding a second course, switching sections, locking a section)
 - Reopened saved URLs in new tabs to confirm that schedules are restored
-
+ 
 ### What I found
-
+ 
 **1. The whole schedule lives in the URL.**
 Every change to a schedule updates the URL, and opening that URL later brings the full schedule back, even after the Passport York login times out.
-
+ 
 **2. VSB never reloads the page.**
 The URL updates in the background while the page stays put. Detecting changes will require watching the URL directly instead of waiting for page loads.
-
+ 
 **3. Locked sections are saved too.**
 Locking a section changes its `dropdown` value from `al` (any section) to `us_<ID>` (that exact section).
-
+ 
 ### VSB URL format
-
+ 
 Base URL:
-
+ 
 ```
 https://schedulebuilder.yorku.ca/vsb/criteria.jsp?<query string>
 ```
-
+ 
 Schedule parameters (meanings inferred from observation):
-
+ 
 | Parameter | Example | Meaning |
 |---|---|---|
 | `term` | `2026102119` | The full academic session (Fall/Winter) |
@@ -87,87 +100,87 @@ Schedule parameters (meanings inferred from observation):
 | `csn_N_0` | `A` | Section letter |
 | `dropdown_N_0` | `al` / `us_<ID>` | Any section, or a locked section |
 | `ig_N_0` | `0` | Likely an "ignore course" flag |
-
+ 
 Courses are numbered by `N`, starting at `0`:
-
+ 
 ```
 course_0_0   first course
 course_1_0   second course
 course_2_0   third course
 ```
-
+ 
 All other parameters (`lang`, `sort`, `filters`, `cams`, `locs` and similar) are page display settings.
-
+ 
 ### What this means for the project
-
+ 
 Saving the full page URL is enough to save a schedule completely. No parsing or server is needed for the core feature.
-
+ 
 ---
-
+ 
 ## Phase 1: First working extension
-
+ 
 **Goal:** Get Chrome to load VSB Saver and run code on VSB, and only on VSB.
-
+ 
 ### What I did
-
+ 
 - Wrote a minimal Manifest V3 `manifest.json`
 - Added a content script, `content.js`, that logs the current page URL to the console
 - Tested it on all sites first to confirm the script ran, then restricted it to VSB
-
+ 
 ### What I learned
-
+ 
 - **Start small and expand.** Running the script on every site first proved the setup worked before narrowing it down.
 - **Least privilege.** The script only runs on `https://schedulebuilder.yorku.ca/vsb/*`. Users see a much less alarming permission warning, and the extension can't read any other site.
 - **Permissions are added only when needed.** `storage` is not requested yet because nothing uses it. It will be added in Phase 3.
 - **Tagged logs.** Console messages start with `[VSB Saver]` so they stand out from VSB's own output.
-
+ 
 ---
-
+ 
 ## Phase 2: Floating panel UI
-
+ 
 **Goal:** Add a clean, floating panel to VSB with a title, a Save button, and an empty list for saved schedules.
-
+ 
 ### What I did
-
+ 
 - Injected a panel into the VSB page using DOM methods
 - Pinned it to the bottom-right corner with `position: fixed` and a high `z-index` so it stays above VSB's interface
 - Added a **Save schedule** button that currently logs the schedule URL
 - Moved all styling from inline JavaScript into `styles.css`, injected through the manifest
 - Wrapped the setup in a `createPanel()` function with a guard that prevents duplicate panels
-
+ 
 ### What I learned
-
+ 
 - **Namespacing prevents style collisions.** Every id and class uses the `vsbs-` prefix, and every CSS selector starts with `#vsbs-panel`, so VSB's styles and mine never affect each other.
 - **`textContent` over `innerHTML`.** All text is set with `textContent`, so user input such as schedule names can never be run as code. This protects against cross-site scripting (XSS).
 - **Debugging CSS.** A one-letter mismatch between the id in the JavaScript (`vsbs-panel`) and the CSS selector (`vsb-panel`) stopped all styles from applying, with no error. I tracked it down by inspecting the element, checking the Styles pane, and ruling out the manifest before comparing the two files.
-
+ 
 ---
-
+ 
 ## Phase 3: Save and load schedules (MVP)
-
+ 
 **Goal:** Save the current schedule under a name, list every saved schedule in the panel, and restore any of them with one click.
-
+ 
 ### What I did
-
+ 
 - Added the `storage` permission, now that the code actually uses it
 - Stored schedules in `chrome.storage.local` as an array of objects:
-  ```
-  { id, name, url, savedAt }
-  ```
+```
+{ id, name, url, savedAt }
+```
 - Wrote a `renderList()` function that draws the saved list, used both on page load and after every save
 - Made each list item load its schedule on click by navigating to its saved URL
 - Handled edge cases: cancelled prompts, empty names, names with only spaces, and very long names
-
+ 
 ### What I learned
-
+ 
 - **Storage is asynchronous.** `chrome.storage.local.get` returns its data through a callback, so every step that depends on the data has to happen inside that callback.
 - **Read, modify, write.** Saving means fetching the current array, adding to it, and writing the whole array back. Writing to a single key would overwrite earlier saves.
 - **Separate data from drawing.** `renderList()` only draws whatever array it is given, so loading and saving share the same display code.
 - **Closures.** Each list item's click listener remembers its own schedule, so every item loads the right URL.
 - **Guard clauses.** Bad input (cancel, blank names) is checked first with early returns, which keeps the main logic simple.
-
+ 
 ---
-
+ 
 ## Phase 4: Automatic history
  
 **Goal:** Record every schedule change automatically, so earlier versions can be restored without saving them by hand.
@@ -194,10 +207,10 @@ Saving the full page URL is enough to save a schedule completely. No parsing or 
  
 ### Known behaviour
  
-Opening an older history entry records it again at the top, the same way browser history counts a revisit. The same schedule can therefore appear more than once (never back to back). A "move to top" approach is planned for Phase 5.
+Opening an older history entry records it again at the top, the same way browser history counts a revisit. In this phase the same schedule could appear more than once; Phase 5 changed this so each schedule appears only once.
  
 ---
-
+ 
 ## Phase 5: Manage schedules
  
 **Goal:** Let users clean up and organize their schedules from the panel, without touching the console.
@@ -220,15 +233,55 @@ Opening an older history entry records it again at the top, the same way browser
 - **UX details.** Destructive actions ask first, red is reserved for delete, and confirmation messages say exactly what will and won't be lost.
  
 ---
-
+ 
+## Phase 6: Polish and security
+ 
+**Goal:** Make the extension safe and reliable enough to hand to other students, even when data is unexpected or damaged.
+ 
+### What I did
+ 
+- **Safe navigation:** all clicks go through one `openSchedule()` function that only opens URLs starting with the VSB address. A stored `javascript:` link is blocked instead of run.
+- **Crash-proof labels:** `getScheduleLabel()` uses `try / catch` and falls back to "Schedule" if a URL is malformed or VSB changes its format.
+- **Corrupted storage recovery:** a `cleanList()` helper turns non-array values into empty lists and drops invalid items. Saving or deleting writes the cleaned data back, so storage repairs itself.
+- **Collapse button:** the panel can shrink to just its title, and the state is remembered across visits.
+- **Refactor:** shared rendering code moved into `prepareList()`, `createItem()` and `createLabel()` helpers, with no change in behaviour.
+ 
+### How I tested it
+ 
+I planted bad data on purpose and checked that the extension held up:
+ 
+| Planted data | Expected result |
+|---|---|
+| A saved item with a `javascript:` URL | Click is blocked with a warning |
+| A history entry with an invalid URL | Shows as "Schedule"; the rest of the list still renders |
+| `saved` set to a string, `history` to a number | Panel shows empty lists; Save repairs storage |
+| A list mixing `null`, strings and a valid item | Only the valid item appears, named "Untitled" |
+ 
+After every refactor, I re-ran the full set of features as a regression check.
+ 
+### What I learned
+ 
+- **Never trust stored data.** Anything read from storage is validated before it's used.
+- **Choke points.** Having one function that navigates means one place to enforce the security rule.
+- **`try / catch`** keeps one bad value from breaking an entire feature.
+- **JavaScript quirks:** `typeof null` is `"object"`, so `null` must be checked separately, and `Array.isArray` is the reliable array check.
+- **Separating behaviour from appearance.** JavaScript toggles a `vsbs-collapsed` class; CSS decides what collapsed looks like.
+- **Optimistic UI.** The panel updates instantly on click and saves the state afterwards.
+- **Refactoring removes duplication, not difference.** The two render functions share helpers but stay separate because their items really are different.
+ 
+---
+ 
 ## Dev log
-
+ 
 **2026-12-03:** Phase 0 complete. Repository set up and VSB URL format documented.
-
+ 
 **2026-12-03:** Phases 1 and 2 complete. Extension runs only on VSB and shows a styled floating panel with a Save button.
-
+ 
 **2026-12-04:** Phase 3 complete. MVP working: schedules can be saved by name, persist across browser restarts, and reload in one click.
-
-**2026-12-04** Phase 4 complete. Schedule changes are recorded automatically in a capped, de-duplicated history with readable course labels.
-
-**2026-12-04** Phase 5 complete. Saved schedules can be renamed and deleted, history can be cleared, and revisited schedules move to the top.
+ 
+**2026-12-04:** Phase 4 complete. Schedule changes are recorded automatically in a capped, de-duplicated history with readable course labels.
+ 
+**2026-12-04:** Phase 5 complete. Saved schedules can be renamed and deleted, history can be cleared, and revisited schedules move to the top.
+ 
+**2026-12-04:** Phase 6 complete. Added URL validation, crash-proof labels, corrupted-storage recovery, a collapsible panel, and a rendering refactor.
+ 
