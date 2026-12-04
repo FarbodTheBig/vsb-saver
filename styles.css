@@ -14,9 +14,43 @@
     color: #222222;
 }
 
+#vsbs-panel.vsbs-collapsed {
+    width: auto;
+}
+
+#vsbs-panel .vsbs-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+#vsbs-panel.vsbs-collapsed .vsbs-header {
+    margin-bottom: 0;
+}
+
+#vsbs-panel.vsbs-collapsed .vsbs-body {
+    display: none;
+}
+
 #vsbs-panel .vsbs-title {
-    margin: 0 0 10px 0;
+    margin: 0;
     font-size: 16px;
+}
+
+#vsbs-panel .vsbs-toggle {
+    padding: 0 4px;
+    background: none;
+    border: none;
+    color: #666666;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+#vsbs-panel .vsbs-toggle:hover {
+    color: #222222;
 }
 
 #vsbs-panel .vsbs-button {

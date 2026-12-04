@@ -115,6 +115,34 @@ function loadHistory() {
   });
 }
 
+function applyCollapsed(collapsed) {
+  const panel = document.getElementById("vsbs-panel");
+  const toggleButton = document.getElementById("vsbs-toggle");
+
+  if (collapsed) {
+    panel.classList.add("vsbs-collapsed");
+    toggleButton.textContent = "+";
+    toggleButton.title = "Expand";
+  } else {
+    panel.classList.remove("vsbs-collapsed");
+    toggleButton.textContent = "−";
+    toggleButton.title = "Collapse";
+  }
+}
+
+function loadCollapsed() {
+  chrome.storage.local.get({ collapsed: false }, function (data) {
+    applyCollapsed(data.collapsed === true);
+  });
+}
+
+function toggleCollapsed() {
+  const panel = document.getElementById("vsbs-panel");
+  const collapsed = !panel.classList.contains("vsbs-collapsed");
+  applyCollapsed(collapsed);
+  chrome.storage.local.set({ collapsed: collapsed });
+}
+
 function getScheduleLabel(url) {
   try {
     const params = new URL(url).searchParams;
@@ -289,9 +317,25 @@ function createPanel() {
   const panel = document.createElement("div");
   panel.id = "vsbs-panel";
 
+  const header = document.createElement("div");
+  header.className = "vsbs-header";
+
   const title = document.createElement("h3");
   title.className = "vsbs-title";
   title.textContent = "VSB Saver";
+
+  const toggleButton = document.createElement("button");
+  toggleButton.id = "vsbs-toggle";
+  toggleButton.className = "vsbs-toggle";
+  toggleButton.textContent = "−";
+  toggleButton.title = "Collapse";
+  toggleButton.addEventListener("click", toggleCollapsed);
+
+  header.appendChild(title);
+  header.appendChild(toggleButton);
+
+  const body = document.createElement("div");
+  body.className = "vsbs-body";
 
   const saveButton = document.createElement("button");
   saveButton.className = "vsbs-button";
@@ -329,16 +373,19 @@ function createPanel() {
   const historyList = document.createElement("ul");
   historyList.id = "vsbs-history";
 
-  panel.appendChild(title);
-  panel.appendChild(saveButton);
-  panel.appendChild(savedTitle);
-  panel.appendChild(list);
-  panel.appendChild(historyHeader);
-  panel.appendChild(historyList);
+  body.appendChild(saveButton);
+  body.appendChild(savedTitle);
+  body.appendChild(list);
+  body.appendChild(historyHeader);
+  body.appendChild(historyList);
+
+  panel.appendChild(header);
+  panel.appendChild(body);
   document.body.appendChild(panel);
 }
 
 createPanel();
+loadCollapsed();
 loadList();
 loadHistory();
 watchUrl();
