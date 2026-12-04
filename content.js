@@ -1,6 +1,7 @@
 console.log("[VSB Saver] Loaded on:", location.href);
 
 const MAX_HISTORY = 50;
+const VSB_URL_START = "https://schedulebuilder.yorku.ca/vsb/"; 
 
 function saveSchedule(name) {
   chrome.storage.local.get({ saved: [] }, function (data) {
@@ -54,7 +55,6 @@ function addToHistory(url) {
       return;
     }
 
-    // NEW: remove any older copy of this schedule, so it only appears once
     data.history = data.history.filter(function (entry) {
       return entry.url !== url;
     });
@@ -103,17 +103,27 @@ function loadHistory() {
 }
 
 function getScheduleLabel(url) {
-  const params = new URL(url).searchParams;
-  const courses = [];
-  let i = 0;
+  try {
+    const params = new URL(url).searchParams;
+    const courses = [];
+    let i = 0;
 
-  while (params.has("course_" + i + "_0")) {
-    const parts = params.get("course_" + i + "_0").split("-");
-    courses.push(parts[1] + " " + parts[2]);
-    i = i + 1;
+    while (params.has("course_" + i + "_0")) {
+      const parts = params.get("course_" + i + "_0").split("-");
+      if (parts.length >= 3) {
+        courses.push(parts[1] + " " + parts[2]);
+      }
+      i = i + 1;
+    }
+
+    if (courses.length === 0) {
+      return "Schedule";
+    }
+    return courses.join(", ");
+  } catch (error) {
+    console.warn("[VSB Saver] Could not read label from URL:", url);
+    return "Schedule";
   }
-
-  return courses.join(", ");
 }
 
 function formatTime(timestamp) {
@@ -139,6 +149,19 @@ function askForName(defaultName) {
   }
 
   return cleanName;
+}
+
+function isVsbUrl(url) {
+  return typeof url === "string" && url.indexOf(VSB_URL_START) === 0;
+}
+
+function openSchedule(url) {
+  if (!isVsbUrl(url)) {
+    console.warn("[VSB Saver] Blocked a non-VSB URL:", url);
+    alert("This item doesn't link to VSB, so it wasn't opened.");
+    return;
+  }
+  location.href = url;
 }
 
 function renderList(schedules) {
@@ -187,10 +210,10 @@ function renderList(schedules) {
     });
 
     item.appendChild(label);
-    item.appendChild(renameButton); 
+    item.appendChild(renameButton);
     item.appendChild(deleteButton);
     item.addEventListener("click", function () {
-      location.href = schedule.url;
+      openSchedule(schedule.url); 
     });
     list.appendChild(item);
   });
@@ -224,7 +247,7 @@ function renderHistory(entries) {
     item.appendChild(label);
     item.appendChild(time);
     item.addEventListener("click", function () {
-      location.href = entry.url;
+      openSchedule(entry.url); 
     });
     list.appendChild(item);
   });
