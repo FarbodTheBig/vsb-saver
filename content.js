@@ -205,28 +205,49 @@ function openSchedule(url) {
   location.href = url;
 }
 
-function renderList(schedules) {
-  const list = document.getElementById("vsbs-list");
+function prepareList(listId, items, emptyText) {
+  const list = document.getElementById(listId);
   list.textContent = "";
 
-  if (schedules.length === 0) {
+  if (items.length === 0) {
     const emptyMessage = document.createElement("li");
     emptyMessage.className = "vsbs-empty";
-    emptyMessage.textContent = "No saved schedules yet";
+    emptyMessage.textContent = emptyText;
     list.appendChild(emptyMessage);
+    return null;
+  }
+
+  return list;
+}
+
+function createItem(url) {
+  const item = document.createElement("li");
+  item.className = "vsbs-item";
+  item.title = "Load this schedule";
+  item.addEventListener("click", function () {
+    openSchedule(url);
+  });
+  return item;
+}
+
+function createLabel(text) {
+  const label = document.createElement("span");
+  label.className = "vsbs-label";
+  label.textContent = text;
+  return label;
+}
+
+function renderList(schedules) {
+  const list = prepareList("vsbs-list", schedules, "No saved schedules yet");
+  if (list === null) {
     return;
   }
 
   schedules.forEach(function (schedule) {
     const name = schedule.name || "Untitled";
 
-    const item = document.createElement("li");
-    item.className = "vsbs-item vsbs-saved-item";
-    item.title = "Load this schedule";
-
-    const label = document.createElement("span");
-    label.className = "vsbs-label";
-    label.textContent = name;
+    const item = createItem(schedule.url);
+    item.classList.add("vsbs-saved-item");
 
     const renameButton = document.createElement("button");
     renameButton.className = "vsbs-rename";
@@ -252,46 +273,28 @@ function renderList(schedules) {
       }
     });
 
-    item.appendChild(label);
+    item.appendChild(createLabel(name));
     item.appendChild(renameButton);
     item.appendChild(deleteButton);
-    item.addEventListener("click", function () {
-      openSchedule(schedule.url);
-    });
     list.appendChild(item);
   });
 }
 
 function renderHistory(entries) {
-  const list = document.getElementById("vsbs-history");
-  list.textContent = "";
-
-  if (entries.length === 0) {
-    const emptyMessage = document.createElement("li");
-    emptyMessage.className = "vsbs-empty";
-    emptyMessage.textContent = "No history yet";
-    list.appendChild(emptyMessage);
+  const list = prepareList("vsbs-history", entries, "No history yet");
+  if (list === null) {
     return;
   }
 
   entries.forEach(function (entry) {
-    const item = document.createElement("li");
-    item.className = "vsbs-item";
-    item.title = "Load this schedule";
-
-    const label = document.createElement("span");
-    label.className = "vsbs-label";
-    label.textContent = getScheduleLabel(entry.url);
+    const item = createItem(entry.url);
 
     const time = document.createElement("span");
     time.className = "vsbs-time";
     time.textContent = formatTime(entry.savedAt);
 
-    item.appendChild(label);
+    item.appendChild(createLabel(getScheduleLabel(entry.url)));
     item.appendChild(time);
-    item.addEventListener("click", function () {
-      openSchedule(entry.url);
-    });
     list.appendChild(item);
   });
 }
