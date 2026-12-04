@@ -101,3 +101,4 @@ function createPanel() {
 
 createPanel();
 loadList();
+watchUrl();
