@@ -168,6 +168,36 @@ Saving the full page URL is enough to save a schedule completely. No parsing or 
 
 ---
 
+## Phase 4: Automatic history
+ 
+**Goal:** Record every schedule change automatically, so earlier versions can be restored without saving them by hand.
+ 
+### What I did
+ 
+- Detected schedule changes by checking the URL once per second (polling)
+- Stored each change in a separate `history` array in `chrome.storage.local`
+- Added four rules to keep history useful:
+  1. Skip schedules with no courses
+  2. Skip an entry identical to the most recent one
+  3. Store newest entries first
+  4. Keep at most 50 entries (`MAX_HISTORY`)
+- Built readable labels from the URL (for example `EECS 3401, EECS 2030`) using `URLSearchParams`
+- Added **Saved** and **History** sections to the panel, with a scrollable history list and timestamps
+ 
+### What I learned
+ 
+- **Polling for silent changes.** VSB updates the URL with the History API, which fires no event, and content scripts can't hook into the page's own JavaScript. Checking `location.href` every second is simple and reliable.
+- **Isolated worlds.** A content script shares the page's DOM but not its JavaScript. This is also why `chrome.storage` only works in the console after switching the context to the extension.
+- **Data hygiene.** Without de-duplication and a size cap, history fills with noise and grows forever.
+- **Avoiding magic numbers.** The history limit lives in a named constant instead of a bare `50` in the code.
+- **Parsing instead of string hacking.** `new URL(url).searchParams` reads URL parameters cleanly, and the Phase 0 research made it possible to turn them into course labels.
+ 
+### Known behaviour
+ 
+Opening an older history entry records it again at the top, the same way browser history counts a revisit. The same schedule can therefore appear more than once (never back to back). A "move to top" approach is planned for Phase 5.
+ 
+---
+
 ## Dev log
 
 **2026-12-03:** Phase 0 complete. Repository set up and VSB URL format documented.
@@ -175,3 +205,5 @@ Saving the full page URL is enough to save a schedule completely. No parsing or 
 **2026-12-03:** Phases 1 and 2 complete. Extension runs only on VSB and shows a styled floating panel with a Save button.
 
 **2026-12-04:** Phase 3 complete. MVP working: schedules can be saved by name, persist across browser restarts, and reload in one click.
+
+**2026-12-04** Phase 4 complete. Schedule changes are recorded automatically in a capped, de-duplicated history with readable course labels.
