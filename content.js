@@ -10,3 +10,10 @@ panel.style.padding = "12px";
 panel.style.border = "1px solid #ccc";
 panel.style.zIndex = "9999";
 document.body.appendChild(panel);
+
+const saveButton = document.createElement("button");
+saveButton.textContent = "Save Schedule";
+saveButton.addEventListener("click", function() {
+    console.log("[VSB Saver] Save clicked:]", location.href);
+});
+panel.appendChild(saveButton);
