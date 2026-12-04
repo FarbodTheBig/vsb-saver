@@ -1,4 +1,4 @@
-#vsb-panel {
+#vsbs-panel {
     position: fixed;
     bottom: 20px;
     right: 20px;
@@ -14,12 +14,12 @@
     color: #222222;
 }
 
-#vsb-panel .vsbs-title {
+#vsbs-panel .vsbs-title {
     margin: 0 0 10px 0;
     font-size: 16px;
 }
 
-#vsb-panel .vsbs-button {
+#vsbs-panel .vsbs-button {
     width: 100%;
     padding: 8px;
     background: #e31837;
@@ -28,17 +28,17 @@
     border-radius: 6px;
     cursor: pointer;
 }
-#vsb-panel .vsbs-button:hover {
+#vsbs-panel .vsbs-button:hover {
     background: #b8122b;
 }
 
-#vsb-panel #vsbs-list {
+#vsbs-panel #vsbs-list {
     list-style: none;
     margin: 12px 0 0 0;
     padding: 0;
 }
 
-#vsb-panel .vsbs-empty {
+#vsbs-panel .vsbs-empty {
     color: #888888;
     font-style: italic;
 
