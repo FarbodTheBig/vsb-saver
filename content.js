@@ -18,6 +18,18 @@ function saveSchedule(name) {
   });
 }
 
+function deleteSchedule(id) {
+  chrome.storage.local.get({ saved: [] }, function (data) {
+    const remaining = data.saved.filter(function (schedule) {
+      return schedule.id !== id;
+    });
+    chrome.storage.local.set({ saved: remaining }, function () {
+      console.log("[VSB Saver] Deleted schedule:", id);
+      renderList(remaining);
+    });
+  });
+}
+
 function addToHistory(url) {
   if (url.indexOf("course_0_0=") === -1) {
     return;
@@ -95,9 +107,27 @@ function renderList(schedules) {
 
   schedules.forEach(function (schedule) {
     const item = document.createElement("li");
-    item.className = "vsbs-item";
-    item.textContent = schedule.name;
+    item.className = "vsbs-item vsbs-saved-item";
     item.title = "Load this schedule";
+
+    const label = document.createElement("span");
+    label.className = "vsbs-label";
+    label.textContent = schedule.name;
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "vsbs-delete";
+    deleteButton.textContent = "×";
+    deleteButton.title = "Delete this schedule";
+    deleteButton.addEventListener("click", function (event) {
+      event.stopPropagation();
+      const confirmed = confirm("Delete \"" + schedule.name + "\"?");
+      if (confirmed) {
+        deleteSchedule(schedule.id);
+      }
+    });
+
+    item.appendChild(label);
+    item.appendChild(deleteButton);
     item.addEventListener("click", function () {
       location.href = schedule.url;
     });
