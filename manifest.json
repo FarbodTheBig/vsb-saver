@@ -2,6 +2,7 @@
     "manifest_version": 3,
     "name": "VSB Saver",
     "version": "0.1.0",
+    "description": "Save and reload your York University VSB schedule in one click.",
     "content_scripts": [
         {
             "matches": ["https://schedulebuilder.yorku.ca/vsb/*"],
