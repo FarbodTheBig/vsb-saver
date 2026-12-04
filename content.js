@@ -8,4 +8,5 @@ panel.style.right = "20px";
 panel.style.background = "white";
 panel.style.padding = "12px";
 panel.style.border = "1px solid #ccc";
+panel.style.zIndex = "9999";
 document.body.appendChild(panel);
