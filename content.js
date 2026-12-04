@@ -1,27 +1,37 @@
 console.log("[VSB Saver] Loaded on:", location.href);
 
 const MAX_HISTORY = 50;
-const VSB_URL_START = "https://schedulebuilder.yorku.ca/vsb/"; 
+const VSB_URL_START = "https://schedulebuilder.yorku.ca/vsb/";
+
+function cleanList(value) {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value.filter(function (item) {
+    return item !== null && typeof item === "object" && typeof item.url === "string";
+  });
+}
 
 function saveSchedule(name) {
   chrome.storage.local.get({ saved: [] }, function (data) {
+    const saved = cleanList(data.saved);
     const schedule = {
       id: Date.now().toString(),
       name: name,
       url: location.href,
       savedAt: Date.now()
     };
-    data.saved.push(schedule);
-    chrome.storage.local.set({ saved: data.saved }, function () {
+    saved.push(schedule);
+    chrome.storage.local.set({ saved: saved }, function () {
       console.log("[VSB Saver] Saved:", schedule.name);
-      renderList(data.saved);
+      renderList(saved);
     });
   });
 }
 
 function deleteSchedule(id) {
   chrome.storage.local.get({ saved: [] }, function (data) {
-    const remaining = data.saved.filter(function (schedule) {
+    const remaining = cleanList(data.saved).filter(function (schedule) {
       return schedule.id !== id;
     });
     chrome.storage.local.set({ saved: remaining }, function () {
@@ -33,14 +43,15 @@ function deleteSchedule(id) {
 
 function renameSchedule(id, newName) {
   chrome.storage.local.get({ saved: [] }, function (data) {
-    data.saved.forEach(function (schedule) {
+    const saved = cleanList(data.saved);
+    saved.forEach(function (schedule) {
       if (schedule.id === id) {
         schedule.name = newName;
       }
     });
-    chrome.storage.local.set({ saved: data.saved }, function () {
+    chrome.storage.local.set({ saved: saved }, function () {
       console.log("[VSB Saver] Renamed schedule:", id);
-      renderList(data.saved);
+      renderList(saved);
     });
   });
 }
@@ -51,11 +62,13 @@ function addToHistory(url) {
   }
 
   chrome.storage.local.get({ history: [] }, function (data) {
-    if (data.history.length > 0 && data.history[0].url === url) {
+    let history = cleanList(data.history);
+
+    if (history.length > 0 && history[0].url === url) {
       return;
     }
 
-    data.history = data.history.filter(function (entry) {
+    history = history.filter(function (entry) {
       return entry.url !== url;
     });
 
@@ -65,15 +78,15 @@ function addToHistory(url) {
       savedAt: Date.now()
     };
 
-    data.history.unshift(entry);
+    history.unshift(entry);
 
-    if (data.history.length > MAX_HISTORY) {
-      data.history = data.history.slice(0, MAX_HISTORY);
+    if (history.length > MAX_HISTORY) {
+      history = history.slice(0, MAX_HISTORY);
     }
 
-    chrome.storage.local.set({ history: data.history }, function () {
-      console.log("[VSB Saver] History entries:", data.history.length);
-      renderHistory(data.history);
+    chrome.storage.local.set({ history: history }, function () {
+      console.log("[VSB Saver] History entries:", history.length);
+      renderHistory(history);
     });
   });
 }
@@ -92,13 +105,13 @@ function clearHistory() {
 
 function loadList() {
   chrome.storage.local.get({ saved: [] }, function (data) {
-    renderList(data.saved);
+    renderList(cleanList(data.saved));
   });
 }
 
 function loadHistory() {
   chrome.storage.local.get({ history: [] }, function (data) {
-    renderHistory(data.history);
+    renderHistory(cleanList(data.history));
   });
 }
 
@@ -177,13 +190,15 @@ function renderList(schedules) {
   }
 
   schedules.forEach(function (schedule) {
+    const name = schedule.name || "Untitled";
+
     const item = document.createElement("li");
     item.className = "vsbs-item vsbs-saved-item";
     item.title = "Load this schedule";
 
     const label = document.createElement("span");
     label.className = "vsbs-label";
-    label.textContent = schedule.name;
+    label.textContent = name;
 
     const renameButton = document.createElement("button");
     renameButton.className = "vsbs-rename";
@@ -191,7 +206,7 @@ function renderList(schedules) {
     renameButton.title = "Rename this schedule";
     renameButton.addEventListener("click", function (event) {
       event.stopPropagation();
-      const newName = askForName(schedule.name);
+      const newName = askForName(name);
       if (newName !== null) {
         renameSchedule(schedule.id, newName);
       }
@@ -203,7 +218,7 @@ function renderList(schedules) {
     deleteButton.title = "Delete this schedule";
     deleteButton.addEventListener("click", function (event) {
       event.stopPropagation();
-      const confirmed = confirm("Delete \"" + schedule.name + "\"?");
+      const confirmed = confirm("Delete \"" + name + "\"?");
       if (confirmed) {
         deleteSchedule(schedule.id);
       }
@@ -213,7 +228,7 @@ function renderList(schedules) {
     item.appendChild(renameButton);
     item.appendChild(deleteButton);
     item.addEventListener("click", function () {
-      openSchedule(schedule.url); 
+      openSchedule(schedule.url);
     });
     list.appendChild(item);
   });
@@ -247,7 +262,7 @@ function renderHistory(entries) {
     item.appendChild(label);
     item.appendChild(time);
     item.addEventListener("click", function () {
-      openSchedule(entry.url); 
+      openSchedule(entry.url);
     });
     list.appendChild(item);
   });
