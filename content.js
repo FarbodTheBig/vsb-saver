@@ -17,17 +17,17 @@ function saveSchedule(name) {
 }
 
 function addToHistory(url) {
-    chrome.storage.local.get({ history: [] }, function (data) {
-        const entry = {
-            id: Date.now().toString(),
-            url: url,
-            savedAt: Date.now()
-        };
-        data.history.push(entry);
-        chrome.storage.local.set({ history: data.history }, function () {
-            console.log("[VSB Saver] History entries:", data.history.length);
-        });
+  chrome.storage.local.get({ history: [] }, function (data) {
+    const entry = {
+      id: Date.now().toString(),
+      url: url,
+      savedAt: Date.now()
+    };
+    data.history.push(entry);
+    chrome.storage.local.set({ history: data.history }, function () {
+      console.log("[VSB Saver] History entries:", data.history.length);
     });
+  });
 }
 
 function loadList() {
@@ -61,18 +61,17 @@ function renderList(schedules) {
 }
 
 function watchUrl() {
-    let lastUrl = location.href;
-    addToHIstory(lastUrl);
+  let lastUrl = location.href;
+  addToHistory(lastUrl); 
 
-    setInterval(function () {
-        if (location.href !== lastUrl) {
-            lastUrl = location.href;
-            console.log("[VSB Saver] URL changed:", lastUrl);
-            addToHistory(lastUrl);
-        }
-    }, 1000);
+  setInterval(function () {
+    if (location.href !== lastUrl) {
+      lastUrl = location.href;
+      console.log("[VSB Saver] URL changed:", lastUrl);
+      addToHistory(lastUrl); 
+    }
+  }, 1000);
 }
-
 
 function createPanel() {
   if (document.getElementById("vsbs-panel")) {
@@ -92,7 +91,6 @@ function createPanel() {
   saveButton.addEventListener("click", function () {
     const name = prompt("Name this schedule:", "My schedule");
 
-  
     if (name === null) {
       return;
     }
