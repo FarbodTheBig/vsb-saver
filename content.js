@@ -68,6 +68,35 @@ function rememberCurrent(url) {
   chrome.storage.local.set({ current: { url: url, savedAt: Date.now() } });
 }
 
+function archivePrevious() {
+  chrome.storage.local.get({ current: null, history: [] }, function (data) {
+    let history = cleanList(data.history);
+    const previous = data.current;
+    const isValid = previous !== null && typeof previous === "object" && hasCourses(previous.url);
+
+    if (isValid && previous.url !== location.href) {
+      history = history.filter(function (entry) {
+        return entry.url !== previous.url;
+      });
+      history.unshift({
+        id: Date.now().toString(),
+        url: previous.url,
+        savedAt: typeof previous.savedAt === "number" ? previous.savedAt : Date.now()
+      });
+      if (history.length > MAX_HISTORY) {
+        history = history.slice(0, MAX_HISTORY);
+      }
+      console.log("[VSB Saver] Moved last schedule to Recently closed");
+    }
+
+    chrome.storage.local.set({ history: history }, function () {
+      renderHistory(history);
+      rememberCurrent(location.href);
+      watchUrl();
+    });
+  });
+}
+
 function clearHistory() {
   const confirmed = confirm("Clear all history? Saved schedules will not be affected.");
   if (!confirmed) {
@@ -86,11 +115,7 @@ function loadList() {
   });
 }
 
-function loadHistory() {
-  chrome.storage.local.get({ history: [] }, function (data) {
-    renderHistory(cleanList(data.history));
-  });
-}
+
 
 function applyCollapsed(collapsed) {
   const panel = document.getElementById("vsbs-panel");
@@ -278,7 +303,6 @@ function renderHistory(entries) {
 
 function watchUrl() {
   let lastUrl = location.href;
-  rememberCurrent(lastUrl);
 
   setInterval(function () {
     if (location.href !== lastUrl) {
@@ -287,6 +311,7 @@ function watchUrl() {
     }
   }, 1000);
 }
+
 
 function createPanel() {
   if (document.getElementById("vsbs-panel")) {
@@ -366,5 +391,5 @@ function createPanel() {
 createPanel();
 loadCollapsed();
 loadList();
-loadHistory();
+archivePrevious();
 watchUrl();
