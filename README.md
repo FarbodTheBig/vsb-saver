@@ -1,12 +1,30 @@
 # VSB Saver
  
-![Status](https://img.shields.io/badge/status-in%20development-orange)
-![Phase](https://img.shields.io/badge/phase-6%20complete-brightgreen)
+[![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-Install-red?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/miihnbcieocjdmgkfefaclgammhjdeoj)
+![Status](https://img.shields.io/badge/status-released-brightgreen)
+![Version](https://img.shields.io/badge/version-1.0.0-blue)
 ![Manifest](https://img.shields.io/badge/manifest-v3-blue)
  
 A Chrome extension that lets York University students save, name, and reload their Visual Schedule Builder (VSB) schedules in one click.
  
 > VSB Saver is an independent student project and is not affiliated with or endorsed by York University.
+ 
+## Install
+ 
+**[Get VSB Saver on the Chrome Web Store](https://chromewebstore.google.com/detail/miihnbcieocjdmgkfefaclgammhjdeoj)**
+ 
+Works on desktop Chrome and Edge. Not available on iPhone or iPad, since mobile browsers don't support extensions.
+ 
+## How to use
+ 
+1. Build a schedule in VSB (lock any sections you want to keep)
+2. Click **Save schedule** in the VSB Saver panel and give it a name
+3. Later, click that name in the panel to restore the full schedule
+4. When you leave a schedule (close the tab, or open a different schedule), it appears under **Recently closed** the next time you open VSB. Click it to bring it back
+5. Use **✎** to rename a saved schedule, **×** to delete it, and **Clear** to empty the history
+6. Click **−** to collapse the panel when it's in the way, and **+** to bring it back. The panel remembers your choice
+ 
+Saved schedules stay in your browser after closing Chrome. If your Passport York session has expired, you'll be asked to log in first and then returned to the schedule.
  
 ---
  
@@ -21,13 +39,13 @@ A Chrome extension that lets York University students save, name, and reload the
 | 4 | Automatic history | ✅ Complete |
 | 5 | Manage schedules (delete, clear, rename) | ✅ Complete |
 | 6 | Polish and security | ✅ Complete |
-| 7 | Testing and release | 🔜 Up next |
- 
-*This README grows as each phase is completed.*
+| 7 | Testing and release | ✅ Released |
  
 ---
  
-## Try it locally
+## Run from source
+ 
+For development or testing changes before they reach the store:
  
 1. Clone this repository
 2. Open `chrome://extensions` in Chrome
@@ -37,17 +55,6 @@ A Chrome extension that lets York University students save, name, and reload the
  
 The VSB Saver panel appears in the bottom-right corner.
  
-## How to use
- 
-1. Build a schedule in VSB (lock any sections you want to keep)
-2. Click **Save schedule** in the VSB Saver panel and give it a name
-3. Later, click that name in the panel to restore the full schedule
-4. Every change you make is also recorded automatically under **History**, labelled with its courses and time. Click any entry to go back to that version
-5. Use **✎** to rename a saved schedule, **×** to delete it, and **Clear** to empty the history
-6. Click **−** to collapse the panel when it's in the way, and **+** to bring it back. The panel remembers your choice
- 
-Saved schedules stay in your browser after closing Chrome. If your Passport York session has expired, you'll be asked to log in first and then returned to the schedule.
- 
 ## Project structure
  
 ```
@@ -55,6 +62,8 @@ vsb-saver/
 ├── manifest.json   Extension configuration
 ├── content.js      Script injected into VSB
 ├── styles.css      Panel styles
+├── icons/          Extension icons (16, 48, 128 px)
+├── PRIVACY.md      Privacy policy
 └── README.md
 ```
  
@@ -205,6 +214,8 @@ Saving the full page URL is enough to save a schedule completely. No parsing or 
 - **Avoiding magic numbers.** The history limit lives in a named constant instead of a bare `50` in the code.
 - **Parsing instead of string hacking.** `new URL(url).searchParams` reads URL parameters cleanly, and the Phase 0 research made it possible to turn them into course labels.
  
+> **Note:** this per-change history was replaced in Phase 7 by a simpler **Recently closed** list, after testing showed it was too noisy.
+ 
 ### Known behaviour
  
 Opening an older history entry records it again at the top, the same way browser history counts a revisit. In this phase the same schedule could appear more than once; Phase 5 changed this so each schedule appears only once.
@@ -268,10 +279,10 @@ After every refactor, I re-ran the full set of features as a regression check.
 - **Separating behaviour from appearance.** JavaScript toggles a `vsbs-collapsed` class; CSS decides what collapsed looks like.
 - **Optimistic UI.** The panel updates instantly on click and saves the state afterwards.
 - **Refactoring removes duplication, not difference.** The two render functions share helpers but stay separate because their items really are different.
-
+ 
 ---
-
-## Phase 7: Testing and release (in progress)
+ 
+## Phase 7: Testing and release
  
 **Goal:** Put VSB Saver in front of real students, fix what they find, and publish it on the Chrome Web Store.
  
@@ -314,10 +325,43 @@ Several York students installed the unpacked extension and used it on their own 
 - **Functions as arguments.** `createItem(onOpen)` lets saved items and recently closed items share one builder but behave differently when clicked.
 - **Real use beats assumptions.** A feature that seemed fine in my own testing turned out noisy once it held real schedules.
  
+### Publishing to the Chrome Web Store
+ 
+- Built a clean package containing only `manifest.json`, `content.js`, `styles.css` and `icons/`, with the manifest at the top level of the ZIP
+- Wrote the store listing and four 1280×800 screenshots showing saving, reloading, Recently closed and the collapsed panel
+- Justified each permission: `storage` for local data, and access to `schedulebuilder.yorku.ca/vsb/*` only, for the panel
+- Disclosed locally stored schedule URLs as **web history** in the privacy form. Google requires disclosure even when data never leaves the device
+- Published a [privacy policy](PRIVACY.md) describing exactly what is stored and where
+- VSB needs a personal student login, so reviewers got written test instructions and a demo video instead of shared credentials
+ 
+### What I learned from publishing
+ 
+- **Ship only what runs.** Source control files and docs stay out of the store package.
+- **Privacy disclosures are about handling, not just sending.** Local storage still counts.
+- **Never share personal credentials, even to pass a review.** A demo video does the job safely.
+- **Check which account details become public before publishing,** such as contact email and publisher information.
+ 
 ### Known limitation
  
 There is a single `current` value, so with two VSB tabs open at once, only the most recently changed tab is remembered. Giving each tab its own key is a candidate for version `1.1.0`.
-
+ 
+---
+ 
+## Privacy
+ 
+VSB Saver stores your saved schedules, your recently closed schedules and the panel's collapsed state in your browser only. Nothing is sent to any server. See the full [privacy policy](PRIVACY.md).
+ 
+## Feedback and support
+ 
+Found a bug or have an idea? [Open an issue](https://github.com/FarbodTheBig/vsb-saver/issues) or use the Support tab on the [store page](https://chromewebstore.google.com/detail/miihnbcieocjdmgkfefaclgammhjdeoj).
+ 
+## Ideas for future versions
+ 
+- Track each VSB tab separately, so two open tabs don't overwrite each other
+- Show section letters and locks in labels, such as `EECS 3401 A 🔒`
+- Keep open VSB tabs in sync when data changes
+- Publish on Microsoft Edge Add-ons
+ 
 ---
  
 ## Dev log
@@ -333,6 +377,10 @@ There is a single `current` value, so with two VSB tabs open at once, only the m
 **2026-12-04:** Phase 5 complete. Saved schedules can be renamed and deleted, history can be cleared, and revisited schedules move to the top.
  
 **2026-12-04:** Phase 6 complete. Added URL validation, crash-proof labels, corrupted-storage recovery, a collapsible panel, and a rendering refactor.
-
-**2026-12-06** Replaced the per-change history with a simpler Recently closed list.
+ 
+**2026-12-04:** Version 1.0.0 prepared with icons. Friend testing went smoothly.
+ 
+**2026-12-06:** Replaced the per-change history with a simpler Recently closed list.
+ 
+**2026-12-07:** Version 1.0.0 published on the Chrome Web Store. 🚀
  
