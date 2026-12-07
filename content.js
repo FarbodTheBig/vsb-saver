@@ -97,6 +97,22 @@ function archivePrevious() {
   });
 }
 
+function restoreEntry(entry) {
+  if (!isVsbUrl(entry.url)) {
+    openSchedule(entry.url);
+    return;
+  }
+
+  chrome.storage.local.get({ history: [] }, function (data) {
+    const remaining = cleanList(data.history).filter(function (item) {
+      return item.id !== entry.id;
+    });
+    chrome.storage.local.set({ history: remaining }, function () {
+      openSchedule(entry.url);
+    });
+  });
+}
+
 function clearHistory() {
   const confirmed = confirm("Clear all history? Saved schedules will not be affected.");
   if (!confirmed) {
@@ -222,13 +238,11 @@ function prepareList(listId, items, emptyText) {
   return list;
 }
 
-function createItem(url) {
+function createItem(onOpen) {
   const item = document.createElement("li");
   item.className = "vsbs-item";
   item.title = "Load this schedule";
-  item.addEventListener("click", function () {
-    openSchedule(url);
-  });
+  item.addEventListener("click", onOpen);
   return item;
 }
 
@@ -248,7 +262,9 @@ function renderList(schedules) {
   schedules.forEach(function (schedule) {
     const name = schedule.name || "Untitled";
 
-    const item = createItem(schedule.url);
+    const item = createItem(function () {
+      openSchedule(schedule.url);
+    });
     item.classList.add("vsbs-saved-item");
 
     const renameButton = document.createElement("button");
@@ -289,7 +305,10 @@ function renderHistory(entries) {
   }
 
   entries.forEach(function (entry) {
-    const item = createItem(entry.url);
+    const item = createItem(function () {
+      restoreEntry(entry);
+    });
+    item.title = "Reopen this schedule";
 
     const time = document.createElement("span");
     time.className = "vsbs-time";
