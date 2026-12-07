@@ -268,7 +268,56 @@ After every refactor, I re-ran the full set of features as a regression check.
 - **Separating behaviour from appearance.** JavaScript toggles a `vsbs-collapsed` class; CSS decides what collapsed looks like.
 - **Optimistic UI.** The panel updates instantly on click and saves the state afterwards.
 - **Refactoring removes duplication, not difference.** The two render functions share helpers but stay separate because their items really are different.
+
+---
+
+## Phase 7: Testing and release (in progress)
  
+**Goal:** Put VSB Saver in front of real students, fix what they find, and publish it on the Chrome Web Store.
+ 
+### Release prep
+ 
+- Set the version to `1.0.0` using semantic versioning (`MAJOR.MINOR.PATCH`)
+- Added icons at 16, 48 and 128 px: a calendar with a bookmark ribbon, simplified to just the bookmark at 16 px where detail would blur
+- Registered a Chrome Web Store developer account
+ 
+### Friend testing
+ 
+Several York students installed the unpacked extension and used it on their own schedules. Saving, loading, renaming, deleting and collapsing all worked reliably.
+ 
+### Redesign: Recently closed
+ 
+**The problem.** The Phase 4 history recorded every URL change. Switching a section, locking one, changing the sort order or ticking a filter all created a new entry, and many entries had identical labels. It was noisy and hard to use.
+ 
+**The new design.** History now works like a browser's "Recently closed" tabs: it only keeps schedules you **left**.
+ 
+1. While you work, one `current` value in storage is overwritten on every change. It is a single value, not a list, so nothing piles up.
+2. When VSB opens, the previous visit's `current` schedule is moved into **Recently closed**, unless it's the same schedule already on screen (so refreshing adds nothing).
+3. Reopening an entry removes it from the list, then loads it.
+4. The list keeps at most 20 schedules.
+ 
+**Why not save when the tab closes?** Browsers give a closing page almost no time, and storage writes are asynchronous, so a save at that moment can silently fail. Detecting the "close" on the *next* open never depends on a page that is shutting down.
+ 
+### Built progressively
+ 
+| Iteration | Change |
+|---|---|
+| 1 | Track the current schedule in one overwritten value instead of logging every change |
+| 2 | Archive the previous schedule when VSB opens, and start tracking only after archiving |
+| 3 | Reopening an entry removes it from the list (`createItem` now takes a click function) |
+| 4 | Lower the cap to 20 and rename the section to "Recently closed" |
+ 
+### What I learned
+ 
+- **Reliable beats obvious.** Saving on tab close looks simplest but can lose data; recording continuously and archiving on the next open always works.
+- **Order of async work matters.** Tracking must start *after* the previous schedule is archived, or it overwrites the very value being archived.
+- **Functions as arguments.** `createItem(onOpen)` lets saved items and recently closed items share one builder but behave differently when clicked.
+- **Real use beats assumptions.** A feature that seemed fine in my own testing turned out noisy once it held real schedules.
+ 
+### Known limitation
+ 
+There is a single `current` value, so with two VSB tabs open at once, only the most recently changed tab is remembered. Giving each tab its own key is a candidate for version `1.1.0`.
+
 ---
  
 ## Dev log
@@ -284,4 +333,6 @@ After every refactor, I re-ran the full set of features as a regression check.
 **2026-12-04:** Phase 5 complete. Saved schedules can be renamed and deleted, history can be cleared, and revisited schedules move to the top.
  
 **2026-12-04:** Phase 6 complete. Added URL validation, crash-proof labels, corrupted-storage recovery, a collapsible panel, and a rendering refactor.
+
+**2026-12-06** Replaced the per-change history with a simpler Recently closed list.
  
