@@ -56,39 +56,16 @@ function renameSchedule(id, newName) {
   });
 }
 
-function addToHistory(url) {
-  if (url.indexOf("course_0_0=") === -1) {
+function hasCourses(url) {
+  return typeof url === "string" && url.indexOf("course_0_0=") !== -1;
+}
+
+function rememberCurrent(url) {
+  if (!hasCourses(url)) {
+    chrome.storage.local.remove("current");
     return;
   }
-
-  chrome.storage.local.get({ history: [] }, function (data) {
-    let history = cleanList(data.history);
-
-    if (history.length > 0 && history[0].url === url) {
-      return;
-    }
-
-    history = history.filter(function (entry) {
-      return entry.url !== url;
-    });
-
-    const entry = {
-      id: Date.now().toString(),
-      url: url,
-      savedAt: Date.now()
-    };
-
-    history.unshift(entry);
-
-    if (history.length > MAX_HISTORY) {
-      history = history.slice(0, MAX_HISTORY);
-    }
-
-    chrome.storage.local.set({ history: history }, function () {
-      console.log("[VSB Saver] History entries:", history.length);
-      renderHistory(history);
-    });
-  });
+  chrome.storage.local.set({ current: { url: url, savedAt: Date.now() } });
 }
 
 function clearHistory() {
@@ -301,13 +278,12 @@ function renderHistory(entries) {
 
 function watchUrl() {
   let lastUrl = location.href;
-  addToHistory(lastUrl);
+  rememberCurrent(lastUrl);
 
   setInterval(function () {
     if (location.href !== lastUrl) {
       lastUrl = location.href;
-      console.log("[VSB Saver] URL changed:", lastUrl);
-      addToHistory(lastUrl);
+      rememberCurrent(lastUrl);
     }
   }, 1000);
 }
