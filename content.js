@@ -1,6 +1,6 @@
 console.log("[VSB Saver] Loaded on:", location.href);
 
-const MAX_HISTORY = 50;
+const MAX_HISTORY = 20;
 const VSB_URL_START = "https://schedulebuilder.yorku.ca/vsb/";
 
 function cleanList(value) {
@@ -114,7 +114,7 @@ function restoreEntry(entry) {
 }
 
 function clearHistory() {
-  const confirmed = confirm("Clear all history? Saved schedules will not be affected.");
+  const confirmed = confirm("Clear recently closed schedules? Saved schedules will not be affected.");
   if (!confirmed) {
     return;
   }
@@ -299,7 +299,7 @@ function renderList(schedules) {
 }
 
 function renderHistory(entries) {
-  const list = prepareList("vsbs-history", entries, "No history yet");
+  const list = prepareList("vsbs-history", entries, "Nothing closed yet");
   if (list === null) {
     return;
   }
@@ -382,12 +382,12 @@ function createPanel() {
 
   const historyTitle = document.createElement("h4");
   historyTitle.className = "vsbs-section-title";
-  historyTitle.textContent = "History";
+  historyTitle.textContent = "Recently closed";
 
   const clearButton = document.createElement("button");
   clearButton.className = "vsbs-clear";
   clearButton.textContent = "Clear";
-  clearButton.title = "Clear all history";
+  clearButton.title = "Clear recently closed schedules";
   clearButton.addEventListener("click", clearHistory);
 
   historyHeader.appendChild(historyTitle);
